@@ -1,0 +1,46 @@
+# Enterprise Data Pipeline Configuration
+snowflake:
+  account: "${SNOWFLAKE_ACCOUNT}"
+  user: "${SNOWFLAKE_USER}"
+  password: "${SNOWFLAKE_PASSWORD}"
+  warehouse: "${SNOWFLAKE_WAREHOUSE}"
+  database: "${SNOWFLAKE_DATABASE}"
+  schema: "${SNOWFLAKE_SCHEMA}"
+  role: "${SNOWFLAKE_ROLE}"
+
+# S3 staging configuration
+staging:
+  provider: "s3"  # or "azure", "gcs"
+  s3:
+    bucket: "${S3_BUCKET}"
+    prefix: "statsbomb/raw/"
+    region: "${AWS_DEFAULT_REGION}"
+  
+# Data processing configuration
+processing:
+  batch_size: ${BATCH_SIZE}
+  max_retries: ${MAX_RETRIES}
+  retry_delay: ${RETRY_DELAY}  # seconds
+  temp_dir: "${TEMP_DIR}"
+  
+# Monitoring and alerting
+monitoring:
+  enable_metrics: true
+  log_level: "${LOG_LEVEL}"
+  alert_on_failure: true
+  slack_webhook: "${SLACK_WEBHOOK_URL}"
+  
+# Data quality checks
+data_quality:
+  enable_validation: ${ENABLE_DATA_VALIDATION}
+  max_null_percentage: ${MAX_NULL_PERCENTAGE}
+  required_columns:
+    - "match_id"
+    - "event_id" 
+    - "team_id"
+  
+# Schema evolution
+schema:
+  auto_create_tables: ${AUTO_CREATE_TABLES}
+  auto_add_columns: true
+  backup_before_changes: true

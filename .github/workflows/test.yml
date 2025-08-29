@@ -1,0 +1,142 @@
+name: StatsBomb ETL Pipeline Tests
+
+on:
+  push:
+    branches: [ main, develop ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    
+    strategy:
+      matrix:
+        python-version: [3.8, 3.9, '3.10', 3.11]
+    
+    steps:
+    - uses: actions/checkout@v3
+    
+    - name: Set up Python ${{ matrix.python-version }}
+      uses: actions/setup-python@v3
+      with:
+        python-version: ${{ matrix.python-version }}
+    
+    - name: Cache pip dependencies
+      uses: actions/cache@v3
+      with:
+        path: ~/.cache/pip
+        key: ${{ runner.os }}-pip-${{ hashFiles('**/requirements.txt') }}
+        restore-keys: |
+          ${{ runner.os }}-pip-
+    
+    - name: Install dependencies
+      run: |
+        python -m pip install --upgrade pip
+        pip install -r requirements.txt
+        pip install pytest pytest-cov flake8
+    
+    - name: Lint with flake8
+      run: |
+        # Stop the build if there are Python syntax errors or undefined names
+        flake8 . --count --select=E9,F63,F7,F82 --show-source --statistics
+        # Exit-zero treats all errors as warnings
+        flake8 . --count --exit-zero --max-complexity=10 --max-line-length=127 --statistics
+    
+    - name: Test import capabilities
+      run: |
+        # Test that main modules can be imported
+        python -c "import full_etl_pipeline; print('✅ full_etl_pipeline imports successfully')"
+        python -c "from src.pipeline_core import StatsBombETLPipeline; print('✅ pipeline_core imports successfully')"
+    
+    - name: Validate configuration files
+      run: |
+        # Check that configuration files exist and are valid
+        python -c "
+        import yaml
+        import os
+        assert os.path.exists('config/pipeline_config.yaml'), 'Config file missing'
+        with open('config/pipeline_config.yaml', 'r') as f:
+            config = yaml.safe_load(f)
+        assert 'snowflake' in config, 'Snowflake config missing'
+        print('✅ Configuration files are valid')
+        "
+    
+    - name: Check SQL schema files
+      run: |
+        # Validate SQL files exist
+        python -c "
+        import os
+        assert os.path.exists('sql/create_tables.sql'), 'SQL schema file missing'
+        with open('sql/create_tables.sql', 'r') as f:
+            sql_content = f.read()
+        assert 'CREATE TABLE' in sql_content, 'SQL schema appears invalid'
+        print('✅ SQL schema files are valid')
+        "
+    
+    - name: Test environment template
+      run: |
+        # Check .env.example exists and has required variables
+        python -c "
+        import os
+        assert os.path.exists('.env.example'), '.env.example template missing'
+        with open('.env.example', 'r') as f:
+            env_content = f.read()
+        required_vars = ['SNOWFLAKE_ACCOUNT', 'SNOWFLAKE_USER', 'SNOWFLAKE_DATABASE']
+        for var in required_vars:
+            assert var in env_content, f'Required environment variable {var} missing'
+        print('✅ Environment template is valid')
+        "
+
+  security:
+    runs-on: ubuntu-latest
+    
+    steps:
+    - uses: actions/checkout@v3
+    
+    - name: Check for secrets in code
+      run: |
+        # Check that no actual credentials are committed
+        ! grep -r "UKIUXJA-SL85488\|SANDEMALABS\|Umoja@19q12020" . --exclude-dir=.git || {
+          echo "❌ Actual credentials found in code!"
+          exit 1
+        }
+        echo "✅ No hardcoded credentials detected"
+    
+    - name: Verify .gitignore
+      run: |
+        # Check that .gitignore properly excludes sensitive files
+        grep -q "\.env" .gitignore || {
+          echo "❌ .gitignore missing .env exclusion"
+          exit 1
+        }
+        echo "✅ .gitignore properly configured"
+
+  documentation:
+    runs-on: ubuntu-latest
+    
+    steps:
+    - uses: actions/checkout@v3
+    
+    - name: Check documentation completeness
+      run: |
+        # Verify key documentation files exist
+        for file in README.md PROJECT.md LICENSE requirements.txt; do
+          if [ ! -f "$file" ]; then
+            echo "❌ Missing required file: $file"
+            exit 1
+          fi
+        done
+        echo "✅ All required documentation files present"
+    
+    - name: Validate README structure
+      run: |
+        # Check README has key sections
+        python -c "
+        with open('README.md', 'r') as f:
+            readme = f.read()
+        required_sections = ['Quick Start', 'Features', 'Requirements']
+        for section in required_sections:
+            assert section in readme, f'README missing {section} section'
+        print('✅ README structure is complete')
+        "

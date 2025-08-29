@@ -1,0 +1,86 @@
+version: '3.8'
+
+services:
+  statsbomb-etl:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: statsbomb-etl-pipeline
+    environment:
+      # Snowflake Configuration (override in .env file)
+      - SNOWFLAKE_ACCOUNT=${SNOWFLAKE_ACCOUNT}
+      - SNOWFLAKE_USER=${SNOWFLAKE_USER}
+      - SNOWFLAKE_PASSWORD=${SNOWFLAKE_PASSWORD}
+      - SNOWFLAKE_ROLE=${SNOWFLAKE_ROLE:-ACCOUNTADMIN}
+      - SNOWFLAKE_WAREHOUSE=${SNOWFLAKE_WAREHOUSE:-COMPUTE_WH}
+      - SNOWFLAKE_DATABASE=${SNOWFLAKE_DATABASE:-STATSBOMB_RDV}
+      - SNOWFLAKE_SCHEMA=${SNOWFLAKE_SCHEMA:-STATSBOMB}
+      
+      # Pipeline Configuration
+      - DATA_DIR=/app/open-data/data
+      - TEMP_DIR=/app/temp
+      - LOG_LEVEL=${LOG_LEVEL:-INFO}
+      - BATCH_SIZE=${BATCH_SIZE:-10000}
+      - MAX_RETRIES=${MAX_RETRIES:-3}
+      - ENABLE_DATA_VALIDATION=${ENABLE_DATA_VALIDATION:-true}
+    
+    volumes:
+      # Mount data directory (StatsBomb open-data)
+      - ./open-data:/app/open-data:ro
+      
+      # Mount configuration (if you want to override)
+      - ./config:/app/config:ro
+      
+      # Mount logs for persistence
+      - ./logs:/app/logs
+      
+      # Mount temp directory for processing
+      - ./temp:/app/temp
+      
+      # Mount custom .env if present
+      - ./.env:/app/.env:ro
+    
+    # Resource limits
+    deploy:
+      resources:
+        limits:
+          memory: 4G
+          cpus: '2'
+        reservations:
+          memory: 2G
+          cpus: '1'
+    
+    # Restart policy
+    restart: unless-stopped
+    
+    # Health check
+    healthcheck:
+      test: ["CMD", "python", "test_connection.py"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+    
+    # Network
+    networks:
+      - statsbomb-network
+
+  # Optional: Monitoring container
+  # monitoring:
+  #   image: grafana/grafana:latest
+  #   container_name: statsbomb-monitoring
+  #   ports:
+  #     - "3000:3000"
+  #   environment:
+  #     - GF_SECURITY_ADMIN_PASSWORD=admin
+  #   volumes:
+  #     - grafana-data:/var/lib/grafana
+  #   networks:
+  #     - statsbomb-network
+
+networks:
+  statsbomb-network:
+    driver: bridge
+
+volumes:
+  # grafana-data:
