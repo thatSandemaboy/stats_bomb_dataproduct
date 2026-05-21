@@ -1,22 +1,26 @@
-# StatsBomb ETL Pipeline 🚀⚽
+# StatsBomb Snowflake ETL Pipeline
 
-**Enterprise-grade ETL pipeline for processing StatsBomb football data into Snowflake Data Warehouse with real-time progress tracking.**
+ETL pipeline for processing StatsBomb open football data into Snowflake with progress tracking, validation, and analytics-ready tables.
 
 ![Python](https://img.shields.io/badge/python-v3.8+-blue.svg)
 ![Snowflake](https://img.shields.io/badge/snowflake-supported-brightgreen.svg)
 ![Status](https://img.shields.io/badge/status-production--ready-success.svg)
 ![Events](https://img.shields.io/badge/events%20processing-✅%20fixed-success.svg)
 
-## 🎯 **Key Features**
+## Why This Exists
 
-- ✅ **Complete Dataset Processing** - Competitions, matches, events, teams, players
-- 🚀 **Real-time Progress Tracking** - Visual progress bars with ETA calculation  
-- 📊 **Advanced Event Analytics** - Location coordinates, pass data, shot xG values
-- 🔄 **Auto-discovery** - Teams and players extracted automatically from data
-- ⚡ **High Performance** - Batch processing, memory optimization
-- 🛡️ **Enterprise Ready** - Error handling, audit trails, data validation
+Raw StatsBomb JSON is rich but awkward for repeatable analysis. This project turns nested match and event files into a normalized Snowflake schema that can support downstream analytics, dashboards, and model features.
 
-## 📈 **Latest Results** *(August 2025)*
+## Key Features
+
+- **Complete dataset processing** - Competitions, matches, events, teams, players
+- **Progress tracking** - Visual progress bars with ETA calculation
+- **Event analytics fields** - Location coordinates, pass data, shot xG values
+- **Auto-discovery** - Teams and players extracted automatically from data
+- **Batch processing** - Designed to handle many match files without loading everything at once
+- **Data validation** - Schema setup, audit fields, and validation checks
+
+## Latest Results *(August 2025)*
 
 | **Dataset** | **Records Loaded** | **Status** | **Key Features** |
 |-------------|-------------------|------------|------------------|
@@ -26,13 +30,12 @@
 | 🏃 Players | 206+ | ✅ Complete | Auto-discovered from events |
 | ⚽ Events | 2,000+ | ✅ **BREAKTHROUGH!** | **Advanced tracking with coordinates** |
 
-## 🚀 **Quick Start**
+## Quick Start
 
 ### 1. Setup Environment
 ```bash
-# Clone the repository
-git clone <repository-url>
-cd statsbomb-etl-pipeline
+# Clone the repository after checkout
+cd stats_bomb_dataproduct
 
 # Install dependencies
 pip install -r requirements.txt
@@ -73,7 +76,7 @@ python full_etl_pipeline.py open-data/data
 python run_with_progress.py open-data/data
 ```
 
-## 🎛️ **Available Scripts**
+## Available Scripts
 
 | **Script** | **Purpose** | **Usage** |
 |------------|-------------|-----------|
@@ -82,7 +85,7 @@ python run_with_progress.py open-data/data
 | `test_events.py` | Test events loading specifically | `python test_events.py` |
 | `run_with_progress.py` | Basic ETL with progress | `python run_with_progress.py open-data/data` |
 
-## 📊 **Data Schema**
+## Data Schema
 
 The pipeline creates a normalized Snowflake schema with the following tables:
 
@@ -93,7 +96,7 @@ The pipeline creates a normalized Snowflake schema with the following tables:
 - **EVENTS** - Detailed match events with location data
 - **LINEUPS** - Team formations (available in full version)
 
-## 🔧 **Advanced Features**
+## Advanced Features
 
 ### Real-time Progress Tracking
 ```
@@ -125,7 +128,7 @@ The pipeline creates a normalized Snowflake schema with the following tables:
 - **Defensive Actions**: Pressure, blocks, clearances
 - **Possession Chains**: Ball recovery and receipt tracking
 
-## 🏗️ **Architecture**
+## Architecture
 
 ```
 📁 StatsBomb JSON Files → 🔄 ETL Pipeline → 🏔️ Snowflake → 📊 Analytics
@@ -135,14 +138,14 @@ The pipeline creates a normalized Snowflake schema with the following tables:
                        📋 Audit Logging
 ```
 
-## 📚 **Documentation**
+## Documentation
 
 - 📋 **[Complete Documentation](PROJECT.md)** - Comprehensive technical guide
 - 🏗️ Architecture details and data flow
 - ⚙️ Configuration options and deployment
 - 🔧 Troubleshooting and maintenance
 
-## 🎯 **System Requirements**
+## System Requirements
 
 - **Python**: 3.8+
 - **Memory**: 4GB RAM minimum (8GB recommended)
@@ -150,14 +153,14 @@ The pipeline creates a normalized Snowflake schema with the following tables:
 - **Network**: Snowflake connectivity required
 - **OS**: Windows, macOS, Linux supported
 
-## ⚡ **Performance**
+## Performance
 
 - **Processing Speed**: 2,369 records in 25-30 seconds
 - **Memory Efficiency**: Batch processing prevents memory issues
 - **Scalability**: Handles 7,000+ files efficiently
 - **Throughput**: ~95 records/second average
 
-## 🛡️ **Enterprise Features**
+## Operational Features
 
 - 🔒 **Security**: Credential management via environment variables
 - 📋 **Audit Trails**: Batch ID tracking for data lineage
@@ -166,7 +169,11 @@ The pipeline creates a normalized Snowflake schema with the following tables:
 - 🔄 **Error Handling**: Robust retry mechanisms
 - 🏗️ **Schema Management**: Auto-create tables and constraints
 
-## 🤝 **Contributing**
+## Portfolio Note
+
+This repo is strongest as a data engineering example: ingestion from messy nested files, schema design for analytics, progress tracking, and warehouse loading. A clearer public name for this work would be `statsbomb-snowflake-etl`.
+
+## Contributing
 
 1. Fork the repository
 2. Create a feature branch (`git checkout -b feature/amazing-feature`)
@@ -174,7 +181,7 @@ The pipeline creates a normalized Snowflake schema with the following tables:
 4. Push to the branch (`git push origin feature/amazing-feature`)
 5. Open a Pull Request
 
-## 📄 **License**
+## License
 
 This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
 
@@ -186,6 +193,6 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 
 ---
 
-**🎆 Status: PRODUCTION READY - All Core Datasets Successfully Processing! 🚀**
+**Status:** core datasets are processing successfully in the documented pipeline.
 
-*Built with ❤️ for football analytics and enterprise data processing*
+Built for football analytics and warehouse-backed data products.
